@@ -1,0 +1,62 @@
+================================================================================
+                    ARDUINO UNO R4 WIFI WEATHER STATION
+                         WIRING TABLE (matches firmware)
+================================================================================
+
+UNPLUG USB BEFORE CHANGING ANY WIRE.
+
+ Sensor        Sensor pin   ->  Arduino pin      Notes
+ ------------  -----------      ---------------  ---------------------------------
+ BMP180        VCC/VIN      ->  3.3V             NEVER 5V on a bare (no-regulator) board
+ (GY-68)       GND          ->  GND
+               SDA          ->  A4 (= SDA)       A4/A5 and the SDA/SCL header pins are
+               SCL          ->  A5 (= SCL)       the same signals on the R4 WiFi
+ MQ135         VCC          ->  5V               Heater ~150 mA, runs hot (50+ C)
+               GND          ->  GND
+               AO           ->  A0
+               DO           ->  (not connected)
+ Rain board    VCC          ->  5V               or a digital pin, see "Pad corrosion"
+ (LM393 +      GND          ->  GND
+  MH-RD pad)   AO           ->  A1
+               DO           ->  (not connected)
+               2-pin header ->  rain pad (either way round)
+ DHT11         VCC (+)      ->  5V               3-pin module has its own pull-up;
+ (3-pin        DATA (out/S) ->  D2               bare 4-pin part needs 10k DATA->VCC
+  module)      GND (-)      ->  GND              CHECK PIN ORDER ON YOUR MODULE'S SILKSCREEN
+
+================================================================================
+BREADBOARD RAILS
+================================================================================
+ (+) red rail  : Arduino 5V  -> MQ135 VCC, rain board VCC, DHT11 VCC
+ (-) blue rail : Arduino GND -> every module's GND, BMP180 GND included
+ 3.3V          : a single jumper, Arduino 3.3V -> BMP180 VCC (keep it OFF the 5V rail)
+
+ Many breadboards split each rail in the middle (look for a gap in the red/blue
+ line). If modules sit on both halves, bridge the halves with a jumper.
+
+================================================================================
+POWER BUDGET (typical / peak)
+================================================================================
+ UNO R4 WiFi incl. ESP32-S3 Wi-Fi  ~ 90 mA   / ~ 350 mA during transmit bursts
+ MQ135 heater + module LED         ~ 160 mA  / ~ 180 mA
+ Rain board (LM393 + LED)          ~ 5 mA    / ~ 10 mA
+ DHT11                             ~ 1 mA    / ~ 2.5 mA
+ BMP180                            < 0.1 mA  / ~ 1 mA
+ LED matrix                        ~ 10 mA   / ~ 30 mA
+ -------------------------------------------------------
+ TOTAL                             ~ 270 mA  / ~ 570 mA
+
+ A PC USB 2.0 port is rated 500 mA, so peaks are at the limit. Prefer a
+ USB 3.x port or a 5 V / 2 A USB-C adapter. Measure the 5V pin under load:
+ it should stay above 4.6 V. A sagging 5V shifts the MQ135 reading.
+
+================================================================================
+PAD CORROSION (optional power gating)
+================================================================================
+ A rain pad that is powered all the time electrolyses and corrodes within
+ weeks outdoors. To power it only while sampling:
+   1. Measure the rain board's current (meter in series with VCC, pad wet).
+   2. If it is <= 8 mA, move rain VCC from 5V to D7 and set
+      RAIN_POWER_PIN to 7 in the firmware. If it is higher, remove the
+      board's red power LED or switch VCC with an NPN/MOSFET.
+================================================================================

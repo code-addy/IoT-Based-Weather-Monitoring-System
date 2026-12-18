@@ -1,0 +1,5 @@
+# Private Wi-Fi credentials
+arduino_weather_station/secrets.h
+
+# Arduino CLI build output
+build/
